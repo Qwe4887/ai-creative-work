@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI智能学习路径规划师 · 创意展示</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue-50: #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-200: #85B7EB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+    --blue-900: #042C53;
+    --gray-50: #F6F9FC;
+    --gray-100: #EAF0F7;
+    --gray-200: #D0DDE9;
+    --gray-600: #5A7A99;
+    --text-primary: #0D1F33;
+    --text-secondary: #3B5570;
+    --text-muted: #6A8BAD;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 22px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+    background: linear-gradient(160deg, #EAF4FF 0%, #F0F7FF 40%, #E6F1FB 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, #0C447C 0%, #185FA5 50%, #378ADD 100%);
+    color: #fff;
+    text-align: center;
+    padding: 72px 24px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(180,220,255,0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(100,170,240,0.12) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #C8E4FF;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 5vw, 46px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 18px;
+    line-height: 1.25;
+  }
+  .hero h1 span {
+    color: #85CAFF;
+  }
+  .hero-sub {
+    font-size: clamp(14px, 2.5vw, 17px);
+    color: rgba(255,255,255,0.82);
+    max-width: 600px;
+    margin: 0 auto 32px;
+  }
+  .hero-tags {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .hero-tag {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #D0EAFF;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  /* ── Nav dots ── */
+  .nav-dots {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue-200);
+    cursor: pointer;
+    transition: all 0.25s;
+    border: none;
+    outline: none;
+  }
+  .nav-dot.active, .nav-dot:hover {
+    background: var(--blue-600);
+    transform: scale(1.4);
+  }
+  @media (max-width: 600px) { .nav-dots { display: none; } }
+
+  /* ── Main layout ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+
+  /* ── Section card ── */
+  .section-card {
+    background: #fff;
+    border-radius: var(--radius-xl);
+    border: 1.5px solid var(--blue-100);
+    padding: 36px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .section-card:hover {
+    box-shadow: 0 8px 32px rgba(24,95,165,0.09);
+    transform: translateY(-2px);
+  }
+  .section-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--blue-400), var(--blue-600));
+    border-radius: 4px 0 0 4px;
+  }
+  @media (max-width: 600px) {
+    .section-card { padding: 26px 20px; }
+  }
+
+  /* ── Section header ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--blue-50);
+    border: 1.5px solid var(--blue-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+  .section-num {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue-400);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--blue-800);
+  }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--blue-100);
+    margin: 20px 0;
+  }
+
+  /* ── Body text ── */
+  p { font-size: 15px; color: var(--text-secondary); margin-bottom: 12px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── Sub-section ── */
+  .sub-section {
+    margin-top: 20px;
+  }
+  .sub-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue-600);
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sub-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px; height: 13px;
+    background: var(--blue-400);
+    border-radius: 2px;
+  }
+
+  /* ── Info grid (2-col) ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .info-box {
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+  }
+  .info-box-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue-400);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .info-box-text {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 500;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* ── Pain point list ── */
+  .pain-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .pain-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: #FFF6F0;
+    border: 1px solid #FCDCC8;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .pain-icon {
+    width: 28px;
+    height: 28px;
+    background: #FF9A6C;
+    color: #fff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .pain-item p {
+    color: #6B3A20;
+    font-size: 14px;
+    margin: 0;
+  }
+  .pain-item strong {
+    display: block;
+    color: #3D1A08;
+    font-weight: 600;
+    margin-bottom: 2px;
+    font-size: 14px;
+  }
+
+  /* ── Value cards ── */
+  .value-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .value-card {
+    background: var(--gray-50);
+    border: 1px solid var(--blue-100);
+    border-radius: var(--radius-lg);
+    padding: 20px 18px;
+    text-align: center;
+  }
+  .value-card-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .value-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--blue-800);
+    margin-bottom: 6px;
+  }
+  .value-card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ── Feature tag ── */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .tag {
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    color: var(--blue-600);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 20px;
+  }
+  .tag.green {
+    background: #EAF7EF;
+    border-color: #A8DCB5;
+    color: #1B6B37;
+  }
+  .tag.amber {
+    background: #FFF8E6;
+    border-color: #F5D68A;
+    color: #7A5200;
+  }
+
+  /* ── Summary highlight ── */
+  .summary-highlight {
+    background: linear-gradient(135deg, var(--blue-50) 0%, #E8F4FF 100%);
+    border: 1.5px solid var(--blue-100);
+    border-radius: var(--radius-lg);
+    padding: 22px 26px;
+    margin-top: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .summary-highlight::after {
+    content: '"';
+    position: absolute;
+    right: 20px;
+    bottom: -10px;
+    font-size: 100px;
+    color: var(--blue-100);
+    font-family: Georgia, serif;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .summary-highlight p {
+    color: var(--blue-800);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.8;
+    margin: 0;
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar-wrap {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .progress-label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    width: 90px;
+    flex-shrink: 0;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: var(--blue-100);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--blue-400), var(--blue-600));
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    width: 0;
+  }
+  .progress-pct {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue-600);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 28px 20px 36px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.8;
+    border-top: 1px solid var(--blue-100);
+    background: rgba(255,255,255,0.6);
+  }
+  footer strong {
+    color: var(--blue-600);
+    font-weight: 600;
+  }
+  .footer-dot { margin: 0 6px; opacity: 0.4; }
+
+  /* ── Animation ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .section-card {
+    animation: fadeInUp 0.5s ease both;
+  }
+  .section-card:nth-child(1) { animation-delay: 0.05s; }
+  .section-card:nth-child(2) { animation-delay: 0.15s; }
+  .section-card:nth-child(3) { animation-delay: 0.25s; }
+  .section-card:nth-child(4) { animation-delay: 0.35s; }
+</style>
+</head>
+<body>
+
+<!-- ── Navigation dots ── -->
+<nav class="nav-dots" id="navDots" aria-label="页面导航">
+  <button class="nav-dot active" onclick="scrollTo('#s1')" title="创意名称与简介"></button>
+  <button class="nav-dot" onclick="scrollTo('#s2')" title="目标用户与痛点"></button>
+  <button class="nav-dot" onclick="scrollTo('#s3')" title="项目价值与意义"></button>
+  <button class="nav-dot" onclick="scrollTo('#s4')" title="创意总结"></button>
+</nav>
+
+<!-- ── Hero banner ── -->
+<header class="hero">
+  <div class="hero-badge">TRAE AI应用创意展示</div>
+  <h1>AI 智能学习<span>路径规划师</span></h1>
+  <p class="hero-sub">基于大语言模型的个性化学习路径生成与动态调整系统，让每个人都能拥有专属的学习向导</p>
+  <div class="hero-tags">
+    <span class="hero-tag">🤖 大语言模型</span>
+    <span class="hero-tag">📚 个性化学习</span>
+    <span class="hero-tag">🗺️ 动态路径规划</span>
+    <span class="hero-tag">🎯 知识图谱</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Section 1 ── -->
+  <section class="section-card" id="s1">
+    <div class="section-header">
+      <div class="section-icon">💡</div>
+      <div>
+        <div class="section-num">Section 01</div>
+        <div class="section-title">创意名称与创意简介</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-box-label">项目名称</div>
+        <p class="info-box-text">AI 智能学习路径规划师<br><span style="color:var(--text-muted);font-size:12px;font-weight:400;">LearnPath AI</span></p>
+      </div>
+      <div class="info-box">
+        <div class="info-box-label">技术核心</div>
+        <p class="info-box-text">大语言模型 + 知识图谱<br><span style="color:var(--text-muted);font-size:12px;font-weight:400;">动态推理 · 实时反馈</span></p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sub-section">
+      <div class="sub-title">核心痛点</div>
+      <p>当前学习者面临<strong style="color:var(--blue-800)">信息过载与路径迷失</strong>的双重困境——网络上学习资源极度丰富，但缺乏个性化的组织与引导，学习者往往不知道"该学什么、先学什么、怎么学"，导致大量时间浪费在低效重复或方向错误的内容上。</p>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">创意灵感</div>
+      <p>灵感源于 GPS 导航的思维模型：你只需告诉导航你的目的地，它便根据实时路况动态规划最优路线。同理，学习也应该有这样一位"智能向导"——了解你的起点（现有知识）、终点（学习目标）与状态（时间、节奏），并实时调整路径。</p>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">产品作用</div>
+      <p>LearnPath AI 通过对话式交互，深度了解用户背景与目标，结合知识图谱自动生成<strong style="color:var(--blue-800)">分阶段、可执行的个性化学习计划</strong>，并根据用户学习反馈动态调整，有效减少学习摩擦，提升学习效率与完成率。</p>
+    </div>
+
+    <div class="tags">
+      <span class="tag">对话式交互</span>
+      <span class="tag">知识图谱构建</span>
+      <span class="tag green">自适应调整</span>
+      <span class="tag green">阶段性目标拆解</span>
+      <span class="tag amber">学习进度追踪</span>
+    </div>
+  </section>
+
+  <!-- ── Section 2 ── -->
+  <section class="section-card" id="s2">
+    <div class="section-header">
+      <div class="section-icon">👥</div>
+      <div>
+        <div class="section-num">Section 02</div>
+        <div class="section-title">目标用户与现有使用痛点</div>
+      </div>
+    </div>
+
+    <div class="sub-section" style="margin-top:0;">
+      <div class="sub-title">目标用户群体</div>
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-box-label">在校学生</div>
+          <p class="info-box-text">希望高效备考或学习新技能，缺乏系统性学习规划能力的大中学生</p>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">职场转行者</div>
+          <p class="info-box-text">需要快速切换赛道、补充新领域知识，时间有限但目标明确的职场人</p>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">自学爱好者</div>
+          <p class="info-box-text">对编程、设计、语言等领域感兴趣，但缺乏引导、容易半途而废的自学群体</p>
+        </div>
+        <div class="info-box">
+          <div class="info-box-label">终身学习者</div>
+          <p class="info-box-text">持续关注新知识领域，需要将碎片化资源整合成系统体系的成年学习者</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sub-section">
+      <div class="sub-title">现有使用痛点</div>
+      <ul class="pain-list">
+        <li class="pain-item">
+          <div class="pain-icon">①</div>
+          <div>
+            <strong>路径模糊，无从下手</strong>
+            <p>面对一个新领域，不知道学习顺序，往往从随机推荐视频开始，缺乏体系化认知框架。</p>
+          </div>
+        </li>
+        <li class="pain-item">
+          <div class="pain-icon">②</div>
+          <div>
+            <strong>资源泛滥，筛选成本高</strong>
+            <p>学习资源数量庞大但质量参差不齐，用于筛选、评估资源的时间甚至超过实际学习时间。</p>
+          </div>
+        </li>
+        <li class="pain-item">
+          <div class="pain-icon">③</div>
+          <div>
+            <strong>缺乏反馈，坚持困难</strong>
+            <p>自学过程中无人督促与评估，缺少阶段性成就感，极易放弃，完成率普遍不足 20%。</p>
+          </div>
+        </li>
+        <li class="pain-item">
+          <div class="pain-icon">④</div>
+          <div>
+            <strong>千人一面，无法个性化</strong>
+            <p>现有课程平台提供固定课程路线，无法根据用户基础、时间和节奏进行动态适配调整。</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Section 3 ── -->
+  <section class="section-card" id="s3">
+    <div class="section-header">
+      <div class="section-icon">🌟</div>
+      <div>
+        <div class="section-num">Section 03</div>
+        <div class="section-title">项目价值与意义</div>
+      </div>
+    </div>
+
+    <div class="value-grid">
+      <div class="value-card">
+        <span class="value-card-icon">🎯</span>
+        <div class="value-card-title">提升学习效率</div>
+        <p class="value-card-desc">减少无效学习时间，聚焦最高价值内容，预计效率提升 40% 以上</p>
+      </div>
+      <div class="value-card">
+        <span class="value-card-icon">🤝</span>
+        <div class="value-card-title">降低学习门槛</div>
+        <p class="value-card-desc">让普通人也能获得个性化"专属导师"，打破教育资源不平等</p>
+      </div>
+      <div class="value-card">
+        <span class="value-card-icon">🔄</span>
+        <div class="value-card-title">动态自适应</div>
+        <p class="value-card-desc">根据进度与反馈实时调整路径，比静态课程计划更贴合实际情况</p>
+      </div>
+      <div class="value-card">
+        <span class="value-card-icon">🌍</span>
+        <div class="value-card-title">推动终身学习</div>
+        <p class="value-card-desc">降低自学启动成本，帮助更多人养成持续学习的习惯与能力</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sub-section">
+      <div class="sub-title">产品优势对比</div>
+      <div class="progress-bar-wrap" id="progressBars">
+        <div class="progress-row">
+          <span class="progress-label">个性化程度</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="92"></div></div>
+          <span class="progress-pct">92%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">动态调整能力</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="87"></div></div>
+          <span class="progress-pct">87%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">交互自然度</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="95"></div></div>
+          <span class="progress-pct">95%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">知识覆盖广度</span>
+          <div class="progress-track"><div class="progress-fill" data-pct="80"></div></div>
+          <span class="progress-pct">80%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">社会意义</div>
+      <p>AI 正在重塑教育格局。LearnPath AI 的核心价值在于<strong style="color:var(--blue-800)">教育公平化</strong>——让无力负担专业辅导的学习者，也能获得媲美顶尖教育机构的个性化学习规划服务。在终身学习成为刚需的时代，这一工具具有深远的社会价值与应用前景。</p>
+    </div>
+  </section>
+
+  <!-- ── Section 4 ── -->
+  <section class="section-card" id="s4">
+    <div class="section-header">
+      <div class="section-icon">✨</div>
+      <div>
+        <div class="section-num">Section 04</div>
+        <div class="section-title">创意总结</div>
+      </div>
+    </div>
+
+    <div class="summary-highlight">
+      <p>LearnPath AI 是一款基于大语言模型的智能学习路径规划工具。它像一位随时在线的私人学习顾问，通过自然对话了解你的知识背景与学习目标，结合知识图谱动态生成个性化学习路径，并在学习过程中持续跟踪进度、实时优化方案，让每一个学习者都能走上最适合自己的成长之路。</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="sub-section">
+      <div class="sub-title">核心创新点</div>
+      <div class="tags">
+        <span class="tag">📍 GPS式动态路径规划</span>
+        <span class="tag">🧠 知识图谱融合推理</span>
+        <span class="tag green">💬 对话式需求采集</span>
+        <span class="tag green">🔁 闭环反馈调整机制</span>
+        <span class="tag amber">⚡ 零门槛快速启动</span>
+        <span class="tag amber">📊 可视化进度管理</span>
+      </div>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">一句话描述</div>
+      <p style="font-size:15px;color:var(--blue-800);font-weight:500;padding:12px 16px;background:var(--blue-50);border-radius:10px;border-left:3px solid var(--blue-400);">
+        用 AI 为每一位学习者定制专属的知识成长地图，让学习不再迷路。
+      </p>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">未来展望</div>
+      <p>后续可接入真实学习平台（Coursera、B站、GitHub 等）实现资源自动聚合，结合用户历史学习数据进一步精准建模，并探索社区协作学习、AI 答疑等延伸功能，打造完整的智能学习生态。</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── Footer ── -->
+<footer>
+  <div>
+    <strong>AI 创意产物</strong>
+    <span class="footer-dot">·</span>
+    <strong>WorkBuddy 生成</strong>
+  </div>
+  <div style="margin-top:6px;color:#A8C0D6;font-size:11px;">
+    仅用于课程作业，不参加比赛
+    <span class="footer-dot">·</span>
+    本页面内容由 AI 辅助生成，仅供学习参考
+  </div>
+</footer>
+
+<script>
+  // Progress bar animation on scroll
+  const bars = document.querySelectorAll('.progress-fill');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        bars.forEach(bar => {
+          bar.style.width = bar.dataset.pct + '%';
+        });
+        observer.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  const pbWrap = document.getElementById('progressBars');
+  if (pbWrap) observer.observe(pbWrap);
+
+  // Nav dots active state on scroll
+  const sections = ['s1','s2','s3','s4'];
+  const dots = document.querySelectorAll('.nav-dot');
+  function updateDots() {
+    let current = 0;
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < window.innerHeight * 0.5) current = i;
+    });
+    dots.forEach((d, i) => d.classList.toggle('active', i === current));
+  }
+  window.addEventListener('scroll', updateDots, { passive: true });
+
+  // Smooth scroll helper
+  function scrollTo(sel) {
+    const el = document.querySelector(sel);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+
+</body>
+</html>
